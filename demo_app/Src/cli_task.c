@@ -22,7 +22,6 @@
 #include <string.h>
 
 /* ── Extern HAL handles ────────────────────────────────────────────── */
-extern UART_HandleTypeDef huart1;
 
 /* ── Constants ─────────────────────────────────────────────────────── */
 #define CLI_MAX_CMD_LENGTH  64
@@ -91,8 +90,8 @@ void CLITask_Entry(void *pvParameters)
     uint8_t cmdIndex = 0;
 
     /* Start first UART receive (interrupt-driven, one byte at a time) */
-    HAL_UART_Receive_IT(&huart1, &rxByte, 1);
-
+    int ret = HAL_UART_Receive_IT(SharedResources_get_uart(), &rxByte, 1);
+    configASSERT(ret == HAL_OK);
     for (;;)
     {
         /* Block until notified by UART RX ISR */
@@ -136,7 +135,7 @@ void CLITask_Entry(void *pvParameters)
                         }
                         vPortFree(tasks);
 
-                        HAL_UART_Transmit(&huart1, (uint8_t *)outBuf,
+                        HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)outBuf,
                                           (uint16_t)len, HAL_MAX_DELAY);
 
                         xSemaphoreGive(SharedResources_GetUartMutex());
@@ -156,7 +155,7 @@ void CLITask_Entry(void *pvParameters)
                             int len = snprintf(outBuf, sizeof(outBuf),
                                 "Error: priority must be < %lu\r\n",
                                 (unsigned long)configMAX_PRIORITIES);
-                            HAL_UART_Transmit(&huart1, (uint8_t *)outBuf,
+                            HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)outBuf,
                                               (uint16_t)len, HAL_MAX_DELAY);
                             xSemaphoreGive(SharedResources_GetUartMutex());
                         }
@@ -182,7 +181,7 @@ void CLITask_Entry(void *pvParameters)
                                 int len = snprintf(outBuf, sizeof(outBuf),
                                     "Priority set: task %u -> %u\r\n",
                                     cmd.arg1, cmd.arg2);
-                                HAL_UART_Transmit(&huart1, (uint8_t *)outBuf,
+                                HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)outBuf,
                                                   (uint16_t)len, HAL_MAX_DELAY);
                                 xSemaphoreGive(SharedResources_GetUartMutex());
                             }
@@ -195,7 +194,7 @@ void CLITask_Entry(void *pvParameters)
                                 int len = snprintf(outBuf, sizeof(outBuf),
                                     "Error: unknown task ID %u\r\n",
                                     cmd.arg1);
-                                HAL_UART_Transmit(&huart1, (uint8_t *)outBuf,
+                                HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)outBuf,
                                                   (uint16_t)len, HAL_MAX_DELAY);
                                 xSemaphoreGive(SharedResources_GetUartMutex());
                             }
@@ -225,7 +224,7 @@ void CLITask_Entry(void *pvParameters)
                             "    6  One-Shot Timer    13  Stack High Water Mark\r\n"
                             "    7  Recursive Mutex   14  Deferred ISR\r\n"
                             "  help               - Show this help\r\n";
-                        HAL_UART_Transmit(&huart1, (uint8_t *)helpText,
+                        HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)helpText,
                                           (uint16_t)strlen(helpText),
                                           HAL_MAX_DELAY);
                         xSemaphoreGive(SharedResources_GetUartMutex());
@@ -239,7 +238,7 @@ void CLITask_Entry(void *pvParameters)
                     {
                         int len = snprintf(outBuf, sizeof(outBuf),
                             "Unknown command. Type 'help' for usage.\r\n");
-                        HAL_UART_Transmit(&huart1, (uint8_t *)outBuf,
+                        HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)outBuf,
                                           (uint16_t)len, HAL_MAX_DELAY);
                         xSemaphoreGive(SharedResources_GetUartMutex());
                     }
@@ -253,7 +252,7 @@ void CLITask_Entry(void *pvParameters)
         }
 
         /* Re-arm UART receive for next byte */
-        HAL_UART_Receive_IT(&huart1, &rxByte, 1);
+        HAL_UART_Receive_IT(SharedResources_get_uart(), &rxByte, 1);
     }
 }
 
@@ -280,7 +279,7 @@ void CLITask_NotifyFromISR(void)
  */
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
-    if (huart->Instance == USART1)
+    if (huart == SharedResources_get_uart())
     {
         CLITask_NotifyFromISR();
     }

@@ -17,7 +17,6 @@
 #include <string.h>
 
 /* ── Extern HAL handles ────────────────────────────────────────────── */
-extern UART_HandleTypeDef huart1;
 
 /* ── Static state ──────────────────────────────────────────────────── */
 static TaskHandle_t loggerTaskHandle = NULL;
@@ -56,7 +55,7 @@ void LoggerTask_Entry(void *pvParameters)
                                "[%lu] LOG: data processed\r\n",
                                (unsigned long)xTaskGetTickCount());
 
-            HAL_UART_Transmit(&huart1, (uint8_t *)buf,
+            HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)buf,
                               (uint16_t)len, HAL_MAX_DELAY);
 
             xSemaphoreGive(SharedResources_GetUartMutex());

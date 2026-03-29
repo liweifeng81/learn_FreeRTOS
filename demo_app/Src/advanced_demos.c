@@ -24,7 +24,6 @@
 #include <stddef.h>
 
 /* ── Extern HAL handles ────────────────────────────────────────────── */
-extern UART_HandleTypeDef huart1;
 
 /* ── Forward declarations — Demos 1–7 (this file) ─────────────────── */
 static void Demo_EventGroups(void);
@@ -49,7 +48,7 @@ static void DemoPrint(const char *msg)
 {
     if (xSemaphoreTake(SharedResources_GetUartMutex(), pdMS_TO_TICKS(500)) == pdPASS)
     {
-        HAL_UART_Transmit(&huart1, (uint8_t *)msg,
+        HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)msg,
                           (uint16_t)strlen(msg), HAL_MAX_DELAY);
         xSemaphoreGive(SharedResources_GetUartMutex());
     }
@@ -1162,7 +1161,7 @@ static void Demo_StackHighWaterMark(void)
 
         len = snprintf(buf, sizeof(buf),
             "\r\n=== Stack High Water Marks ===\r\n");
-        HAL_UART_Transmit(&huart1, (uint8_t *)buf, (uint16_t)len,
+        HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)buf, (uint16_t)len,
                           HAL_MAX_DELAY);
 
         for (int i = 0; i < 6; i++)
@@ -1173,14 +1172,14 @@ static void Demo_StackHighWaterMark(void)
                 len = snprintf(buf, sizeof(buf),
                     "  %-12s: %lu words free (min ever)\r\n",
                     names[i], (unsigned long)hwm);
-                HAL_UART_Transmit(&huart1, (uint8_t *)buf,
+                HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)buf,
                                   (uint16_t)len, HAL_MAX_DELAY);
             }
         }
 
         len = snprintf(buf, sizeof(buf),
             "==============================\r\n");
-        HAL_UART_Transmit(&huart1, (uint8_t *)buf, (uint16_t)len,
+        HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)buf, (uint16_t)len,
                           HAL_MAX_DELAY);
 
         xSemaphoreGive(SharedResources_GetUartMutex());
@@ -1205,7 +1204,7 @@ static void DeferredWorkFunction(void *pvParam1, uint32_t ulParam2)
             (unsigned long)eventCode,
             (unsigned long)isrTimestamp,
             (unsigned long)xTaskGetTickCount());
-        HAL_UART_Transmit(&huart1, (uint8_t *)buf, (uint16_t)len,
+        HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)buf, (uint16_t)len,
                           HAL_MAX_DELAY);
         xSemaphoreGive(SharedResources_GetUartMutex());
     }

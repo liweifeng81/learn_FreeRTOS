@@ -93,3 +93,8 @@ static void StatsTimer_Callback(TimerHandle_t xTimer)
     (void)xTimer;
     xTaskNotifyGive(StatsTask_GetHandle());
 }
+
+UART_HandleTypeDef *SharedResources_get_uart() {
+	extern UART_HandleTypeDef hlpuart1;
+	return &hlpuart1;
+}

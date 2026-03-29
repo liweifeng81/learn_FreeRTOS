@@ -31,10 +31,10 @@
 #define SENSOR_QUEUE_ITEM_SIZE      (sizeof(SensorData_t *))
 
 /* ── Timer configuration ───────────────────────────────────────────── */
-#define STATS_TIMER_PERIOD_MS       (10000)
+#define STATS_TIMER_PERIOD_MS       (30000)
 
 /* ── Sensor configuration ──────────────────────────────────────────── */
-#define SENSOR_SAMPLE_PERIOD_MS     (500)
+#define SENSOR_SAMPLE_PERIOD_MS     (5000)
 #define SENSOR_ALERT_THRESHOLD_V    (2.5f)
 
 /* ── Counting semaphore for resource pool ──────────────────────────── */

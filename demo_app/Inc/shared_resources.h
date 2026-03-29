@@ -14,6 +14,7 @@
 #include "queue.h"
 #include "semphr.h"
 #include "timers.h"
+#include "main.h"
 
 /**
  * @brief  Create every shared kernel object.
@@ -52,5 +53,7 @@ SemaphoreHandle_t SharedResources_GetResourcePoolSem(void);
  * @return TimerHandle_t  Handle to the stats timer.
  */
 TimerHandle_t SharedResources_GetStatsTimer(void);
+
+UART_HandleTypeDef *SharedResources_get_uart();
 
 #endif /* SHARED_RESOURCES_H */

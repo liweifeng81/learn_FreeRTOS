@@ -17,7 +17,6 @@
 #include <stdio.h>
 
 /* ── UART handle (defined in main.c / peripheral init) ─────────────── */
-extern UART_HandleTypeDef huart1;
 
 /* ── Private helpers ───────────────────────────────────────────────── */
 
@@ -31,7 +30,7 @@ static void ErrorLog(const char *msg)
 {
     if (msg != NULL)
     {
-        HAL_UART_Transmit(&huart1, (const uint8_t *)msg,
+        HAL_UART_Transmit(SharedResources_get_uart(), (const uint8_t *)msg,
                           (uint16_t)strlen(msg), 50);
     }
 }

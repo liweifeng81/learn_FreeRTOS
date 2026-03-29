@@ -17,7 +17,6 @@
 #include <string.h>
 
 /* ── Extern HAL handles ────────────────────────────────────────────── */
-extern UART_HandleTypeDef huart1;
 
 /* ── Static state ──────────────────────────────────────────────────── */
 static TaskHandle_t statsTaskHandle = NULL;
@@ -70,7 +69,7 @@ void StatsTask_Entry(void *pvParameters)
                 (unsigned long)freeHeap,
                 (unsigned long)minEverFreeHeap);
 
-            HAL_UART_Transmit(&huart1, (uint8_t *)buf,
+            HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)buf,
                               (uint16_t)len, HAL_MAX_DELAY);
 
 #if (configGENERATE_RUN_TIME_STATS == 1)
@@ -81,16 +80,16 @@ void StatsTask_Entry(void *pvParameters)
 
                 int hdrLen = snprintf(buf, sizeof(buf),
                     "  --- Run-Time Stats ---\r\n");
-                HAL_UART_Transmit(&huart1, (uint8_t *)buf,
+                HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)buf,
                                   (uint16_t)hdrLen, HAL_MAX_DELAY);
-                HAL_UART_Transmit(&huart1, (uint8_t *)rtBuf,
+                HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)rtBuf,
                                   (uint16_t)strlen(rtBuf), HAL_MAX_DELAY);
             }
 #endif
 
             len = snprintf(buf, sizeof(buf),
                 "====================\r\n\r\n");
-            HAL_UART_Transmit(&huart1, (uint8_t *)buf,
+            HAL_UART_Transmit(SharedResources_get_uart(), (uint8_t *)buf,
                               (uint16_t)len, HAL_MAX_DELAY);
 
             xSemaphoreGive(SharedResources_GetUartMutex());

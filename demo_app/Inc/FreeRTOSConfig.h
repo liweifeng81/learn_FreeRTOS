@@ -118,7 +118,11 @@ extern void vAssertCalled(const char *pcFile, unsigned long ulLine);
     (configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY << (8 - configPRIO_BITS))
 
 /* ── Cortex-M specific: map FreeRTOS handlers to CMSIS names ───────── */
+/*
 #define SVC_Handler     vPortSVCHandler
 #define PendSV_Handler  xPortPendSVHandler
 #define SysTick_Handler xPortSysTickHandler
+*/
+//#define xPortSysTickHandler  _xPortSysTickHandler_unused
+
 #endif /* FREERTOS_CONFIG_H */
