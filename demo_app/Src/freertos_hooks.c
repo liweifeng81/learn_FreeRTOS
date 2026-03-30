@@ -12,6 +12,7 @@
 #include "data_types.h"
 #include "led_task.h"
 #include "main.h"
+#include "shared_resources.h"
 
 #include <string.h>
 #include <stdio.h>
@@ -104,6 +105,7 @@ void vApplicationMallocFailedHook(void)
 void vApplicationIdleHook(void)
 {
     /* Nothing to do */
+	__WFI();
 }
 
 /**
@@ -119,6 +121,7 @@ void vApplicationTickHook(void)
 
 /* ── Static allocation callbacks (configSUPPORT_STATIC_ALLOCATION) ── */
 
+#if configKERNEL_PROVIDED_STATIC_MEMORY != 1
 /**
  * @brief  Provide memory for the Idle task when static allocation is enabled.
  *
@@ -154,7 +157,7 @@ void vApplicationGetTimerTaskMemory(StaticTask_t **ppxTimerTaskTCBBuffer,
     *ppxTimerTaskStackBuffer = uxTimerTaskStack;
     *pulTimerTaskStackSize   = configTIMER_TASK_STACK_DEPTH;
 }
-
+#endif
 /* ── configASSERT error handler ────────────────────────────────────── */
 
 /**
@@ -184,4 +187,3 @@ void vAssertCalled(const char *pcFile, unsigned long ulLine)
 }
 
 void vConfigureTimerForRunTimeStats(void) { }
-uint32_t ulGetRunTimeCounterValue(void) { return xTaskGetTickCount(); }

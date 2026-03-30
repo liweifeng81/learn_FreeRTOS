@@ -15,7 +15,7 @@ extern uint32_t SystemCoreClock;
 
 /* ── Core scheduler settings ───────────────────────────────────────── */
 #define configUSE_PREEMPTION                     1
-#define configUSE_IDLE_HOOK                      0
+#define configUSE_IDLE_HOOK                      1
 #define configUSE_TICK_HOOK                      0
 #define configCPU_CLOCK_HZ                       (SystemCoreClock)
 #define configTICK_RATE_HZ                       ((TickType_t)1000)
@@ -43,21 +43,15 @@ extern uint32_t SystemCoreClock;
 
 /* ── Runtime statistics ────────────────────────────────────────────── */
 #define configGENERATE_RUN_TIME_STATS            1
-
-/*
- * The run-time stats timer must be configured by the application.
- * TIM2 (or any free 32-bit timer) is a typical choice on STM32.
- * These macros are defined as externs so the actual timer setup
- * lives in the peripheral initialisation code.
- */
 extern void     vConfigureTimerForRunTimeStats(void);
-extern uint32_t ulGetRunTimeCounterValue(void);
 #define portCONFIGURE_TIMER_FOR_RUN_TIME_STATS()  vConfigureTimerForRunTimeStats()
-#define portGET_RUN_TIME_COUNTER_VALUE()           ulGetRunTimeCounterValue()
+#define portGET_RUN_TIME_COUNTER_VALUE()           xTaskGetTickCount()
+
 
 /* ── Memory allocation ─────────────────────────────────────────────── */
 #define configSUPPORT_DYNAMIC_ALLOCATION         1
 #define configSUPPORT_STATIC_ALLOCATION          1
+#define configKERNEL_PROVIDED_STATIC_MEMORY      1
 
 /* ── Task notifications ────────────────────────────────────────────── */
 #define configUSE_TASK_NOTIFICATIONS             1
@@ -68,13 +62,13 @@ extern uint32_t ulGetRunTimeCounterValue(void);
 #define INCLUDE_vTaskDelay                       1
 #define INCLUDE_vTaskDelayUntil                  1
 #define INCLUDE_xTaskGetSchedulerState           1
-#define INCLUDE_uxTaskGetStackHighWaterMark       1
+#define INCLUDE_uxTaskGetStackHighWaterMark      1
 #define INCLUDE_xTimerPendFunctionCall           1
 #define INCLUDE_vTaskDelete                      1
 #define INCLUDE_vTaskSuspend                     1
 #define INCLUDE_xTaskResumeFromISR               1
 
-#define configENABLE_FPU 	0
+#define configENABLE_FPU 	1
 #define configENABLE_MPU 	0
 #define configENABLE_TRUSTZONE 	0
 
@@ -108,11 +102,7 @@ extern void vAssertCalled(const char *pcFile, unsigned long ulLine);
     #define configPRIO_BITS   4   /* STM32WBA default */
 #endif
 
-#define configLIBRARY_LOWEST_INTERRUPT_PRIORITY         15
 #define configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY    5
-
-#define configKERNEL_INTERRUPT_PRIORITY \
-    (configLIBRARY_LOWEST_INTERRUPT_PRIORITY << (8 - configPRIO_BITS))
 
 #define configMAX_SYSCALL_INTERRUPT_PRIORITY \
     (configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY << (8 - configPRIO_BITS))
